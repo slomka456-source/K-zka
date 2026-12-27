@@ -1,3 +1,13 @@
+## Wersja 9
+
+- Nowa nazwa gry: Kózkowo, z nowym logo i ekranem startowym Potek Production
+- Sad: kózka biega z koszykiem i łapie spadające jabłka i gruszki
+- Łąka nad strumykiem: skacz po kamieniach i liściach lilii, zbieraj zioła i stokrotki
+- Serowarnia: wydój kozę, wymieszaj mleko w kociołku i zrób ser na sprzedaż
+- Sprzęt do serowarni kupujesz po kolei: kącik do dojenia, kociołek, prasa, dodatki i półki do dojrzewania
+- Zagrodę można teraz powiększyć aż 5 razy
+- Nowe zadania na dziś w sadzie, nad strumykiem i w serowarni
+
 ## Wersja 8
 
 - Przestawianie wszystkiego: przytrzymaj rzecz palcem, przesuń i postaw
