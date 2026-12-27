@@ -1,3 +1,10 @@
+## Wersja 4
+
+- Każda kózka ma swój charakter: łakomczuch, śpioch, przytulas i inne
+- Psotnica podkrada czapki, chlapie wodą i ucieka z sianem
+- Pogłaszcz ją, a odda zgubę i przyniesie stokrotkę
+- Charakter zobaczysz w zakładce Stado
+
 ## Wersja 3
 
 - Zagrodę można powiększyć, i to trzy razy
