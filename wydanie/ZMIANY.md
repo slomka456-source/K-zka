@@ -1,3 +1,11 @@
+## Wersja 7
+
+- Koryto w zagrodzie: wsyp paszę, płatki owsiane albo mieszankę warzywną, a kózki same przyjdą jeść
+- Witaminy do posypania karmy oraz stojak z lizawką i ziołami
+- Kózka może czasem zachorować, ale to nigdy nic groźnego
+- Wizyty miłej pani weterynarz: badanie, recepta i leki do wykupienia
+- Nowy przysmak: gruszka
+
 ## Wersja 6
 
 - Koryto w zagrodzie: wsyp paszę, płatki owsiane albo mieszankę warzywną, a kózki same przyjdą jeść
