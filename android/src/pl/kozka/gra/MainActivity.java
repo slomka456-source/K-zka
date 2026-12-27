@@ -36,7 +36,12 @@ public class MainActivity extends Activity {
         private final SharedPreferences p;
         Store(SharedPreferences p) { this.p = p; }
         @JavascriptInterface public void save(String s) { p.edit().putString("zapis", s).apply(); }
-        @JavascriptInterface public void ready() { ready = true; if (upd != null) upd.ready(); }
+        @JavascriptInterface public void saveSlot(int n, String s) { p.edit().putString("reczny" + n, s).apply(); }
+        @JavascriptInterface public String loadSlot(int n) { return p.getString("reczny" + n, "null"); }
+        @JavascriptInterface public int version() { return upd == null ? 0 : upd.version(); }
+        @JavascriptInterface public void checkNow() { look(true); }
+        @JavascriptInterface public void install() { download(); }
+        @JavascriptInterface public void ready() { ready = true; if (upd != null) { upd.ready(); if (upd.offerVersion() > upd.version()) tell(false); } }
         @JavascriptInterface public String load() { String s = p.getString("zapis", ""); return s.isEmpty() ? "null" : s; }
     }
 
@@ -83,8 +88,28 @@ public class MainActivity extends Activity {
     private void check() {
         if (upd == null || lastCheck != 0 && SystemClock.elapsedRealtime() - lastCheck < 3600000) return;
         lastCheck = SystemClock.elapsedRealtime();
-        final Updater u = upd;
-        new Thread(new Runnable() { @Override public void run() { try { u.check(); } catch (Exception e) { android.util.Log.i("Kozka", "aktualizacja: " + e); } } }).start();
+        look(false);
+    }
+
+    private void js(final String code) { h.post(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(code, null); } }); }
+    /** Pokazuje w grze pytanie o aktualizację razem z listą zmian. */
+    private void tell(boolean manual) { js("window.kozkaOffer&&kozkaOffer(" + upd.offerVersion() + ",'" + upd.offerNotes() + "'," + manual + ")"); }
+
+    private void look(final boolean manual) {
+        if (upd == null) return;
+        new Thread(new Runnable() { @Override public void run() {
+            try { if (upd.check()) { if (ready) tell(manual); } else if (manual) js("window.kozkaUpdate&&kozkaUpdate('none')"); }
+            catch (Exception e) { android.util.Log.i("Kozka", "aktualizacja: " + e); if (manual) js("window.kozkaUpdate&&kozkaUpdate('offline')"); }
+        } }).start();
+    }
+
+    /** Gracz się zgodził: pobierz, sprawdź podpis i sumę, zapisz grę i uruchom nową wersję. */
+    private void download() {
+        if (upd == null) return;
+        new Thread(new Runnable() { @Override public void run() {
+            try { upd.install(); } catch (Exception e) { android.util.Log.i("Kozka", "pobieranie: " + e); js("window.kozkaUpdate&&kozkaUpdate('fail')"); return; }
+            h.post(new Runnable() { @Override public void run() { if (web == null) return; web.evaluateJavascript("window.kozkaSave&&kozkaSave()", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { start(); } }); } });
+        } }).start();
     }
 
     private byte[] asset(String n) {
@@ -102,7 +127,7 @@ public class MainActivity extends Activity {
         super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); check();
         if (!ready) { if (interrupted) { interrupted = false; start(); } else { h.removeCallbacks(watchdog); h.postDelayed(watchdog, CZAS_STARTU); } } }
-    @Override protected void onDestroy() { h.removeCallbacks(watchdog); ((ViewGroup) web.getParent()).removeView(web); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { h.removeCallbacks(watchdog); ((ViewGroup) web.getParent()).removeView(web); web.destroy(); web = null; super.onDestroy(); }
 
     @Override public void onBackPressed() {
         web.evaluateJavascript("!!(window.kozkaBack&&kozkaBack())", new ValueCallback<String>() {

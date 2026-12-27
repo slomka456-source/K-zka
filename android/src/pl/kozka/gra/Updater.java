@@ -15,7 +15,7 @@ import java.util.Properties;
 
 /**
  * Aktualizacje samej gry (jeden plik HTML), bez instalowania nowego APK.
- * Opis wydania (wersja.txt): numer, sha256, nazwa pliku, podpis RSA. Bez poprawnego podpisu nic nie jest przyjmowane.
+ * Opis wydania (wersja.txt): numer, sha256, nazwa pliku, lista zmian (base64), podpis RSA. Gracz sam decyduje, czy zainstalować. Bez poprawnego podpisu nic nie jest przyjmowane.
  * Klasa nie używa Androida, więc da się ją testować na zwykłej Javie.
  */
 public class Updater {
@@ -25,6 +25,8 @@ public class Updater {
     private final String base;
     private final PublicKey key;
     private final Properties st = new Properties();
+    private int offV;
+    private String offSha, offName, offNotes;
 
     public Updater(File dir, int bundled, String base, PublicKey key) {
         this.dir = dir; this.bundled = bundled; this.base = base; this.key = key; this.stateFile = new File(dir, "stan.properties");
@@ -65,23 +67,33 @@ public class Updater {
     public synchronized void broken() { put("tries", 2); store(); }
     public synchronized int version() { return Math.max(bundled, get("cur")); }
 
-    public static String message(int v, String sha, String name) { return "kozka-aktualizacja\n" + v + "\n" + sha + "\n" + name + "\n"; }
+    public static String message(int v, String sha, String name, String notes) { return "kozka-aktualizacja\n" + v + "\n" + sha + "\n" + name + "\n" + notes + "\n"; }
 
-    /** Pobiera nowszą wersję, jeśli jest. Zwraca true, gdy czeka na następne uruchomienie. */
+    /** Sprawdza, czy jest nowsze, poprawnie podpisane wydanie. Niczego jeszcze nie instaluje. */
     public boolean check() throws Exception {
-        String[] l = new String(fetch("wersja.txt?t=" + System.currentTimeMillis() / 60000, 8192), "UTF-8").trim().split("\\s+");
-        if (l.length != 4) throw new IOException("zły opis wydania");
+        String[] l = new String(fetch("wersja.txt?t=" + System.currentTimeMillis() / 60000, 65536), "UTF-8").trim().split("\\s+");
+        if (l.length != 5) throw new IOException("zły opis wydania");
         int v = Integer.parseInt(l[0]);
-        synchronized (this) { if (v <= version() || v <= get("bad") || v == get("pending") && file(v).isFile()) return false; }
+        synchronized (this) { if (v <= version() || v <= get("bad")) return false; }
         if (!l[2].matches("gra-[0-9]+\\.html")) throw new IOException("zła nazwa");
-        Signature s = Signature.getInstance("SHA256withRSA"); s.initVerify(key); s.update(message(v, l[1], l[2]).getBytes("UTF-8"));
-        if (!s.verify(unhex(l[3]))) throw new SecurityException("zły podpis");
-        byte[] d = fetch(l[2], MAX);
-        if (!hex(MessageDigest.getInstance("SHA-256").digest(d)).equals(l[1])) throw new SecurityException("zła suma pliku");
+        Signature s = Signature.getInstance("SHA256withRSA"); s.initVerify(key); s.update(message(v, l[1], l[2], l[3]).getBytes("UTF-8"));
+        if (!s.verify(unhex(l[4]))) throw new SecurityException("zły podpis");
+        synchronized (this) { offV = v; offSha = l[1]; offName = l[2]; offNotes = l[3]; }
+        return true;
+    }
+    public synchronized int offerVersion() { return offV; }
+    public synchronized String offerNotes() { return offNotes; }
+
+    /** Pobiera wydanie, na które zgodził się gracz. Zadziała od najbliższego choose(). */
+    public void install() throws Exception {
+        final int v; final String sha, name;
+        synchronized (this) { v = offV; sha = offSha; name = offName; }
+        if (v == 0) throw new IOException("brak wydania");
+        byte[] d = fetch(name, MAX);
+        if (!hex(MessageDigest.getInstance("SHA-256").digest(d)).equals(sha)) throw new SecurityException("zła suma pliku");
         File t = new File(dir, "pobierane.tmp");
         try (FileOutputStream o = new FileOutputStream(t)) { o.write(d); o.getFD().sync(); }
         synchronized (this) { if (!t.renameTo(file(v))) throw new IOException("zapis"); put("pending", v); store(); }
-        return true;
     }
 
     private byte[] fetch(String name, int max) throws IOException {
