@@ -44,6 +44,7 @@ function hiss(t, len, f, v, q = 1, type = 'bandpass', out = sfx) { const s = ctx
 export function play(n) {
   if (!ctx) return; const t = now() + .005;
   ({
+    hammer: () => { tone(1250, t, .06, { v: .12, to: 900, type: 'square' }); tone(210, t, .1, { v: .3, to: 95 }); hiss(t, .05, 2400, .16); },
     snow: () => { hiss(t, .13, 900, .26, .6); hiss(t + .02, .2, 3200, .1, .7); tone(150, t, .09, { v: .16, to: 80 }); },
     throw: () => hiss(t, .22, 1500, .07, .9),
     tap: () => tone(520, t, .07, { v: .09, to: 640 }),
