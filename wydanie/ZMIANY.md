@@ -1,3 +1,12 @@
+## Wersja 10
+
+- Obok zagrody mieszkają teraz sąsiedzi: pan Antoni z kozami, Zuzia z królikami, pani Halinka z owcami i pan Staszek ze świnkami
+- Z każdym sąsiadem można porozmawiać i zaprzyjaźnić się
+- Codziennie możesz im pomóc: nakarmić kozy i króliki, ostrzyc owce, umyć świnki z błota
+- Sąsiedzi zamawiają owoce, zioła i sery, i płacą stokrotkami
+- Za przyjaźń dostajesz stokrotki, a rano czasem czeka prezent przy furtce
+- Zwierzęta sąsiadów też można głaskać
+
 ## Wersja 9
 
 - Nowa nazwa gry: Kózkowo, z nowym logo i ekranem startowym Potek Production

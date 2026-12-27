@@ -51,6 +51,9 @@ export function play(n) {
     rustle: () => { for (let i = 0; i < 6; i++) hiss(t + i * .11 + Math.random() * .04, .1, 2200 + Math.random() * 1600, .09, .7); },
     chirp: () => { for (let i = 0; i < 5; i++) tone(620 + i * 45, t + i * .065, .055, { v: .075, to: 900 + i * 40, type: 'triangle' }); },
     snow: () => { hiss(t, .13, 900, .26, .6); hiss(t + .02, .2, 3200, .1, .7); tone(150, t, .09, { v: .16, to: 80 }); },
+    snip: () => { for (const d of [0, .1]) { tone(2600, t + d, .035, { v: .05, to: 1700, type: 'triangle' }); hiss(t + d, .05, 5200, .1, 1.4); } },
+    oink: () => { for (const [d, f, l] of [[0, 170, .13], [.17, 215, .2]]) { tone(f, t + d, l, { v: .13, to: f * .72, type: 'sawtooth' }); hiss(t + d, l, 620, .26, 2.2); } },
+    pisk: () => { tone(1500, t, .06, { v: .035, to: 1950 }); tone(1650, t + .09, .06, { v: .03, to: 2050 }); },
     throw: () => hiss(t, .22, 1500, .07, .9),
     tap: () => tone(520, t, .07, { v: .09, to: 640 }),
     munch: () => { hiss(t, .07, 1500, .16, 1.2); hiss(t + .05, .05, 700, .12, 1); },
@@ -71,6 +74,8 @@ export function play(n) {
     level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .1, .5, { v: .1, type: 'triangle' })),
   }[n] || (() => {}))();
 }
+// głos zwierzęcia sąsiada
+export function glos(k) { if (k === 'koza') bleat({ pitch: .92 + Math.random() * .2 }); else if (k === 'owca') bleat({ pitch: .72 + Math.random() * .08, len: .95, soft: .8 }); else play(k === 'swinka' ? 'oink' : 'pisk'); }
 function ambience() {
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = .045; l.frequency.value = .09; lg.gain.value = .025; l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(amb); s.start(); l.start();
   const loop = () => { setTimeout(loop, night > .5 ? 900 + Math.random() * 900 : 1800 + Math.random() * 4500); if (ctx.state !== 'running' || !opts.sound) return; const t = now() + .02;

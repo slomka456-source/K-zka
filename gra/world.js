@@ -83,7 +83,10 @@ export class Sky {
 }
 
 /* ---------- teren ---------- */
-export const hillH = (x, z) => { const d = Math.hypot(Math.max(0, Math.abs(x) - YARD.x - .3), Math.max(0, z > 0 ? z - YARD.z - .4 : -z - 5)); return ss(1, 26, d) * (1.6 + 5.2 * n2(x * .055 + 3, z * .055 + 9)) * lerp(1, .35, ss(0, 9, z)) + ss(.5, 5, d) * (n2(x * .3, z * .3) - .5) * .35; };
+// zagrody sąsiadów: po dwie z każdej strony, za wąską drogą (gap), w rzędach rows
+export const FARM = { gap: 2.6, w: 6.4, d: 5.2, rows: [-1.75, 4.6] }, farmX = () => YARD.x + FARM.gap + FARM.w / 2;
+export const inPen = (x, z, m = 0) => Math.abs(Math.abs(x) - farmX()) < FARM.w / 2 + m && FARM.rows.some(r => Math.abs(z - r) < FARM.d / 2 + m);
+export const hillH = (x, z) => { const d = Math.hypot(Math.max(0, Math.abs(x) - YARD.x - FARM.gap - FARM.w - .5), Math.max(0, z > 0 ? z - Math.max(YARD.z, 7.2) - .4 : -z - 5)); return ss(1, 26, d) * (1.6 + 5.2 * n2(x * .055 + 3, z * .055 + 9)) * lerp(1, .35, ss(0, 9, z)) + ss(.5, 5, d) * (n2(x * .3, z * .3) - .5) * .35; };
 const dirtAt = (x, z) => clamp(ss(1.35, .3, Math.hypot(x * .62, (z + 2.35) * 1.05)) + ss(.75, .2, Math.abs(x - Math.sin(z * .6) * .35)) * ss(-1.8, -1, z) * .5 * ss(YARD.z + 3.2, YARD.z + 2.2, z) * (n2(x * 2, z * 2) + .25));
 const SHADE = `uniform float uSnow;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}
 vec3 meadow(vec2 p){float a=gn(p*.33),b=gn(p*1.4+5.);vec3 c=mix(vec3(.205,.335,.085),vec3(.335,.45,.125),smoothstep(.1,.9,a));c=mix(c,vec3(.45,.47,.21),smoothstep(.5,1.,b)*.35);return c;}`;
@@ -112,7 +115,8 @@ export function grass(scene, n, area, hf = hillH, ok = (x, z) => rnd() > dirtAt(
 export const inHouse = (x, z) => Math.abs(x) < 1.75 && z < -2.45 && z > -4.6;
 export function yardGrass(scene, k) {
   const big = (YARD.x + 1.2) * (YARD.z + 7.4) / 76.8; grass(scene, 52000 * k * Math.min(1.35, big) | 0, () => { const x = rr(-YARD.x - 1.2, YARD.x + 1.2), z = rr(-5.4, YARD.z + 2); return [x, z, 0]; }, hillH, (x, z) => !inHouse(x, z) && rnd() > dirtAt(x, z) * 1.6);
-  grass(scene, 24000 * k | 0, () => { const a = rnd() * 6.283, r = 6 + rnd() ** 1.4 * 15, [gx, gz] = grow(); return [Math.cos(a) * (r + gx), Math.sin(a) * r + (a < Math.PI ? gz : 0), 1]; }, hillH, (x, z) => outside(x, z, .1));
+  grass(scene, 24000 * k | 0, () => { const a = rnd() * 6.283, r = 6 + rnd() ** 1.4 * 15, [gx, gz] = grow(); return [Math.cos(a) * (r + gx), Math.sin(a) * r + (a < Math.PI ? gz : 0), 1]; }, hillH, (x, z) => outside(x, z, .1) && !inPen(x, z, .05));
+  grass(scene, 15000 * k | 0, () => [(rnd() < .5 ? -1 : 1) * (farmX() + rr(-.5, .5) * FARM.w), FARM.rows[rnd() * 2 | 0] + rr(-.5, .5) * FARM.d, 0], hillH, (x, z) => { const u = Math.abs(x) - farmX(), v = z - FARM.rows[z > 1.4 ? 1 : 0]; return !(u > .45 && u < 2.95 && v < -.85 && v > -2.5); });
   const fence = []; grass(scene, 3400 * k | 0, () => { const s = rnd() < .5; return s ? [rr(-YARD.x, YARD.x), (rnd() < .5 ? -BACK : YARD.z) + rr(-.13, .13), 1] : [(rnd() < .5 ? -1 : 1) * YARD.x + rr(-.13, .13), rr(-BACK, YARD.z), 1]; }, hillH, (x, z) => !(Math.abs(x) < 1 && z > 0) && !(Math.abs(x) < 1.9 && z < 0));
 }
 function flowerGeo(pc, n = 9) { const parts = [], cc = C('#e6ac33'), pcC = C('#ffffff'), st = C('#5f7f35'); const tint = (g, c, isP) => { const k = g.attributes.position.count, a = new Float32Array(k * 3), b = new Float32Array(k); for (let i = 0; i < k; i++) { a.set([c.r, c.g, c.b], i * 3); b[i] = isP; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('pt', new THREE.BufferAttribute(b, 1)); return g.index ? g.toNonIndexed() : g; };
@@ -244,10 +248,10 @@ export let spots = [], summer = null, land = null;
 export function terrain(scene, k, level = 0) {
   if (land) { scene.remove(land); land.traverse(q => { q.geometry?.dispose(); if (q.isInstancedMesh) q.dispose(); }); plants.length = 0; }
   [YARD.x, YARD.z] = SIZE[level]; YARD.level = level; land = new THREE.Group(); scene.add(land); seed = 7; ground(land); yardGrass(land, k); const [gx, gz] = grow();
-  flowers(land, 150 * (1 + level * .35) | 0, () => [rr(-YARD.x + .2, YARD.x - .2), rr(-4.4, YARD.z - .2)], (x, z) => !inHouse(x, z) && dirtAt(x, z) < .1 && Math.hypot(x * .7, z) > 1.6, .85); flowers(land, 620 * k | 0, () => { const a = rnd() * 6.283, r = 5.5 + rnd() * 12; return [Math.cos(a) * (r + gx), Math.sin(a) * r + (a < Math.PI ? gz : 0)]; }, (x, z) => outside(x, z, .2), 1.25);
-  const sp = [[-7.2, -5.6, 1.35], [7.4, -6.2, 1.5], [-3.9, -8.2, 1.6], [3.6, -9.6, 1.75], [-10.5, -2, 1.4], [10.2, -1.4, 1.5], [0, -12.5, 1.9], [-8.5, -11, 1.9], [9, -12, 2], [-12, 5, 1.5], [12.5, 5, 1.6], [-7.5, 9.5, 1.3], [8.5, 10, 1.4], [6.2, -4.3, .8, 'b'], [-6.3, -2.6, .9, 'b'], [-2.6, -5.5, .9, 'b'], [2.7, -5.6, 1, 'b'], [6.4, 1.2, .8, 'b'], [-6.4, 2.8, .8, 'b'], [6.5, 4.6, .9, 'b'], [-5.4, -5.3, 1, 'b']];
+  flowers(land, 150 * (1 + level * .35) | 0, () => [rr(-YARD.x + .2, YARD.x - .2), rr(-4.4, YARD.z - .2)], (x, z) => !inHouse(x, z) && dirtAt(x, z) < .1 && Math.hypot(x * .7, z) > 1.6, .85); flowers(land, 620 * k | 0, () => { const a = rnd() * 6.283, r = 5.5 + rnd() * 12; return [Math.cos(a) * (r + gx), Math.sin(a) * r + (a < Math.PI ? gz : 0)]; }, (x, z) => outside(x, z, .2) && !inPen(x, z, .1), 1.25); flowers(land, 90 * k | 0, () => [(rnd() < .5 ? -1 : 1) * (farmX() + rr(-.48, .48) * FARM.w), FARM.rows[rnd() * 2 | 0] + rr(-.1, .48) * FARM.d], () => true, .85);
+  const sp = [[-7.2, -5.6, 1.35], [7.4, -6.2, 1.5], [-3.9, -8.2, 1.6], [3.6, -9.6, 1.75], [-10.5, -2, 1.4], [10.2, -1.4, 1.5], [0, -12.5, 1.9], [-8.5, -11, 1.9], [9, -12, 2], [-12, 5, 1.5], [12.5, 5, 1.6], [-8.5, 15.5, 1.3], [9.5, 16.5, 1.4], [6.2, -4.3, .8, 'b'], [-6.3, -2.6, .9, 'b'], [-2.6, -5.5, .9, 'b'], [2.7, -5.6, 1, 'b'], [6.4, 1.2, .8, 'b'], [-6.4, 2.8, .8, 'b'], [6.5, 4.6, .9, 'b'], [-5.4, -5.3, 1, 'b']];
   for (let i = 0; i < 34; i++) { const a = rnd() * 6.283, r = rr(19, 40); sp.push([Math.cos(a) * r, Math.sin(a) * r, rr(1.7, 2.8)]); }
-  for (const q of sp) { if (Math.abs(q[0]) > 5) q[0] += Math.sign(q[0]) * gx; if (q[1] > 4.5) q[1] += gz; }
+  for (const q of sp) { if (q[3] !== 'b' && Math.abs(q[0]) > 9.9 && Math.abs(q[0]) < 13 && q[1] > -4 && q[1] < 9) q[0] += Math.sign(q[0]) * 7.5; else if (q[3] !== 'b' && q[1] > -7.6 && q[1] < 0) q[1] -= 1.6; if (Math.abs(q[0]) > 5) q[0] += Math.sign(q[0]) * gx; if (q[1] > 4.5) q[1] += gz; }
   spots = sp.filter(q => q[3] !== 'b'); summer = forest(land, spots); summer.visible = !snowK.value; forest(land, sp.filter(q => q[3] === 'b')); thinGrass();
 }
 export function buildWorld(scene, k, level) { terrain(scene, k, level); fireflies(scene, 34); return butterflies(scene, 7); }
