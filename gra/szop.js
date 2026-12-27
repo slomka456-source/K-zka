@@ -4,12 +4,12 @@ import { surfaceNets, furMaterial, eyeTexture, time, damp } from './goat.js';
 import * as W from './world.js';
 const { V } = W, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const C = c => new THREE.Color(c), GREY = C('#a39a92'), DARK = C('#5b4d45'), PAW = C('#4a3d37'), CREAM = C('#f6eee2'), BACK = C('#857a72'), PINK = C('#d9a296');
-const ell = (x, y, z, a, b, c) => (X, Y, Z) => { const p = (X - x) / a, q = (Y - y) / b, r = (Z - z) / c, k = Math.hypot(p, q, r), g = Math.hypot(p / a, q / b, r / c); return g < 1e-6 ? -Math.min(a, b, c) : k * (k - 1) / g; };
-const cap = (a, b, r1, r2) => { const D = b.clone().sub(a), L = D.lengthSq(); return (x, y, z) => { const px = x - a.x, py = y - a.y, pz = z - a.z, t = clamp((px * D.x + py * D.y + pz * D.z) / L); return Math.hypot(px - D.x * t, py - D.y * t, pz - D.z * t) - lerp(r1, r2, t); }; };
-const join = (k, ...P) => (x, y, z) => { let v = 9; for (const p of P) { const b = p(x, y, z), q = Math.max(k - Math.abs(v - b), 0) / k; v = Math.min(v, b) - q * q * k * .25; } return v; };
+export const ell = (x, y, z, a, b, c) => (X, Y, Z) => { const p = (X - x) / a, q = (Y - y) / b, r = (Z - z) / c, k = Math.hypot(p, q, r), g = Math.hypot(p / a, q / b, r / c); return g < 1e-6 ? -Math.min(a, b, c) : k * (k - 1) / g; };
+export const cap = (a, b, r1, r2) => { const D = b.clone().sub(a), L = D.lengthSq(); return (x, y, z) => { const px = x - a.x, py = y - a.y, pz = z - a.z, t = clamp((px * D.x + py * D.y + pz * D.z) / L); return Math.hypot(px - D.x * t, py - D.y * t, pz - D.z * t) - lerp(r1, r2, t); }; };
+export const join = (k, ...P) => (x, y, z) => { let v = 9; for (const p of P) { const b = p(x, y, z), q = Math.max(k - Math.abs(v - b), 0) / k; v = Math.min(v, b) - q * q * k * .25; } return v; };
 const SH = 14, geos = {}, dirt = { value: 0 }; let mat;
 // futrzana część: kształt, kolor i długość włosa w każdym punkcie
-function part(key, f, lo, hi, col, fur) {
+export function part(key, f, lo, hi, col, fur) {
   const G = geos[key] ||= (() => { const { pos, idx } = surfaceNets(f, lo, hi, .013), n = pos.length / 3, N = [], K = [], F = [], e = .003, c = new THREE.Color(); for (let i = 0; i < n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], g = V(f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)).normalize(); N.push(g.x, g.y, g.z); c.copy(GREY); col(c, x, y, z); c.multiplyScalar(lerp(.78, 1, ss(-.9, .2, g.y))); K.push(c.r, c.g, c.b); F.push(typeof fur === 'number' ? fur : fur(x, y, z)); }
     const set = (g, all) => { g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); if (all) { g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('aFur', new THREE.Float32BufferAttribute(F, 1)); g.setAttribute('aShell', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: SH }, (_, i) => i / (SH - 1))), 1)); g.instanceCount = SH; } return g; };
     return [set(new THREE.InstancedBufferGeometry(), true), set(new THREE.BufferGeometry())]; })();

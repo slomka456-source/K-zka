@@ -378,6 +378,7 @@ export class Goat {
   // przyczepia drobiazg do boku kozy
   attach(o) { const d = this.d, f = sdfParts(d, this.kid).f, a = Math.random() * 6.28, up = .15 + Math.random() * .6, v = V(Math.cos(a) * 1.1, up, Math.sin(a) * .9).normalize(), c = V(0, d.y, 0); let t = .8; for (let i = 0; i < 50; i++) { const q = c.clone().addScaledVector(v, t), D = f(q.x, q.y, q.z); if (D < .016) break; t -= (D - .012) * .8; } o.position.copy(v).multiplyScalar(t); o.quaternion.setFromUnitVectors(V(0, 1, 0), v); this.b[B.body].add(o); }
   headWorld(v = V()) { this.b[B.head].updateWorldMatrix(true, false); return v.setFromMatrixPosition(this.b[B.head].matrixWorld); }
+  sneeze() { this.snz = .9; }
   bleat() { this.bleatT = .9; }
   // zeruje pozę skoku: przysiad, wierzgnięcie, sztywne nogi, przechył, pochylenie
   still() { this.sq = this.kick = this.stiff = this.tw = this.pit = this.air = 0; }
@@ -412,12 +413,13 @@ export class Goat {
     const L = p.lie, sq = this.sq * (1 - L), br = Math.sin(T * (a.sleep ? 1.5 : 2.4) + this.ph) * .006;
     const bob = Math.abs(Math.sin(this.ph)) * .03 * mv * (1 + run);
     b[B.body].position.y = lerp(d.y, d.r * .8, L) + br + bob - Math.max(0, p.pitch - .06) * .22 - sq * .068; b[B.body].rotation.set(p.pitch + Math.sin(this.ph * (run > .6 ? 1 : 2)) * .05 * run - this.air * .1 + this.pit, 0, Math.sin(this.ph) * .035 * mv + this.tw); b[B.body].scale.set(1 + br * 1.2, 1 + br, 1);
-    b[B.neck].rotation.set(p.neck + Math.sin(this.ph * 2) * .05 * mv, p.neckY, 0, 'YXZ'); b[B.head].rotation.set(p.headX - Math.sin(this.ph * 2 - .5) * .05 * mv, p.headY, p.headZ, 'YXZ'); b[B.jaw].rotation.x = p.jaw; this.jy = damp(this.jy || 0, jy, 18, dt); b[B.jaw].rotation.y = this.jy;
+    b[B.neck].rotation.set(p.neck + Math.sin(this.ph * 2) * .05 * mv, p.neckY, 0, 'YXZ'); b[B.head].rotation.set(p.headX - Math.sin(this.ph * 2 - .5) * .05 * mv, p.headY, p.headZ, 'YXZ'); if (this.shiver) { b[B.body].rotation.z += Math.sin(T * 38) * .007; b[B.head].rotation.z += Math.sin(T * 34) * .012; } if (this.snz > 0) { this.snz -= dt; const u = 1 - this.snz / .9; b[B.head].rotation.x += u < .62 ? -.42 * Math.sin(u / .62 * Math.PI / 2) : .5 * Math.sin((u - .62) / .38 * Math.PI); b[B.neck].rotation.x += u > .62 ? .3 * Math.sin((u - .62) / .38 * Math.PI) : -.08; } b[B.jaw].rotation.x = p.jaw; this.jy = damp(this.jy || 0, jy, 18, dt); b[B.jaw].rotation.y = this.jy;
     [B.FL, B.FR, B.BL, B.BR].forEach((k, i) => {
       const g = this.ph + (run > .55 ? [0, .5, 2.6, 3.1][i] : [0, Math.PI, Math.PI, 0][i]), A = (.42 + run * .3) * mv, up = Math.sin(g) * A, lo = Math.max(0, -Math.cos(g)) * (.75 + run * .5) * mv;
       const fr = i < 2, ly = fr ? [-1.2, 2.45] : [-1.35, 2.4], ar = this.air * (fr ? [-.75, .95][0] : .6), al = this.air * (fr ? 1.15 : .3);
       b[k].rotation.x = lerp(up + ar - p.pitch * (fr ? 1.9 : .9) + (fr ? 0 : this.kick * 1.15) + this.stiff * (fr ? -.16 : .16) - sq * .58, ly[0], L); b[k + 1].rotation.x = lerp(lo + al * (1 - this.kick * (fr ? 0 : 1.4)) + (fr ? Math.max(0, p.pitch - .06) * 1.6 : 0) + sq * 1.2, ly[1], L); b[k].rotation.z = L * (fr ? .05 : .22) * (i % 2 ? -1 : 1);
     });
+    if (this.limp && L < .3 && !this.air) { const u = mv > .05 ? Math.max(0, Math.sin(this.ph)) * .5 + .25 : .55 + Math.sin(T * 1.3) * .06; b[B.FL].rotation.x -= u * .75; b[B.FL2].rotation.x += u * 1.35; b[B.body].rotation.z -= .05 * mv * Math.max(0, Math.sin(this.ph)); }
     this.flick -= dt; if (this.flick < 0) { this.flick = 1.2 + Math.random() * 4; this.fk = [Math.random() < .6 ? .35 : 0, Math.random() < .6 ? .35 : 0]; } this.fk = (this.fk || [0, 0]).map(v => Math.max(0, v - dt));
     const drop = (a.sad ? .38 : 0) + p.happy * -.35 + (a.sleep ? -.35 : 0) + run * .3 * Math.sin(this.ph * 2) - (this.air + this.stiff) * .5;
     b[B.earL].rotation.set(0, Math.sin(this.fk[0] * 36) * .35, -drop * -1 + p.headZ * -.6 + Math.sin(T * 1.1) * .04); b[B.earR].rotation.set(0, -Math.sin(this.fk[1] * 36) * .35, drop * -1 + p.headZ * -.6 - Math.sin(T * 1.1) * .04);
