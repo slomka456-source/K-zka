@@ -1,3 +1,11 @@
+## Wersja 5
+
+- Swobodna kamera: przesuwaj mapę palcem bez wybierania kózki
+- Nowe zabawki: trampolina, huśtawka, tunel, płotek do skoków i drapak
+- Kózki brykają, wierzgają i robią piruety jak prawdziwe
+- Ładniejsze jedzenie i picie
+- Psoty zdarzają się rzadziej
+
 ## Wersja 4
 
 - Każda kózka ma swój charakter: łakomczuch, śpioch, przytulas i inne

@@ -108,7 +108,7 @@ function sdfParts(d, kid) {
   return { P, f };
 }
 
-function surfaceNets(f, lo, hi, s) {
+export function surfaceNets(f, lo, hi, s) {
   const nx = Math.ceil((hi.x - lo.x) / s), ny = Math.ceil((hi.y - lo.y) / s), nz = Math.ceil((hi.z - lo.z) / s);
   const G = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) G[id(i, j, k)] = f(lo.x + i * s, lo.y + j * s, lo.z + k * s);
@@ -234,7 +234,7 @@ function paint(g, coat, seed) {
 
 /* ---------- futro ---------- */
 export const rim = { value: 1 };
-function furMaterial(u) {
+export function furMaterial(u) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u, { uTime: time, uRim: rim, uNoise: { value: noise3() } });
@@ -263,7 +263,7 @@ function furMaterial(u) {
   return m;
 }
 
-function eyeTexture() { // łagodne, ciemne oko z ciepłym światłem od dołu
+export function eyeTexture() { // łagodne, ciemne oko z ciepłym światłem od dołu
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#1d110c'; x.fillRect(0, 0, 128, 128);
   const g = x.createRadialGradient(64, 100, 2, 64, 92, 50); g.addColorStop(0, '#7a4a2e'); g.addColorStop(.5, '#4a2a1a'); g.addColorStop(1, 'rgba(29,17,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
@@ -276,7 +276,7 @@ export class Goat {
   constructor(o) { // {kid, coat, seed, dirt}
     this.root = new THREE.Group(); this.dirt = { value: 0 }; this.build(o);
     this.pose = { neck: 0, neckY: 0, headX: 0, headY: 0, headZ: 0, jaw: 0, y: 0, pitch: 0, roll: 0, lie: 0, lid: 0, happy: 0 };
-    this.t = { ...this.pose }; this.ph = Math.random() * 6; this.speed = 0; this.air = 0; this.blink = 2; this.flick = 1; this.ear = [0, 0]; this.wag = 0; this.bleatT = 0; this.chew = 0; this.look = null; this.act = {};
+    this.t = { ...this.pose }; this.ph = Math.random() * 6; this.speed = 0; this.air = 0; this.blink = 2; this.flick = 1; this.ear = [0, 0]; this.wag = 0; this.bleatT = 0; this.chew = 0; this.look = null; this.act = {}; this.still();
   }
   build({ kid, coat, seed = 1, horns = true }) {
     if (this.mesh) { this.root.remove(this.inner); this.mesh.geometry.dispose(); }
@@ -379,6 +379,8 @@ export class Goat {
   attach(o) { const d = this.d, f = sdfParts(d, this.kid).f, a = Math.random() * 6.28, up = .15 + Math.random() * .6, v = V(Math.cos(a) * 1.1, up, Math.sin(a) * .9).normalize(), c = V(0, d.y, 0); let t = .8; for (let i = 0; i < 50; i++) { const q = c.clone().addScaledVector(v, t), D = f(q.x, q.y, q.z); if (D < .016) break; t -= (D - .012) * .8; } o.position.copy(v).multiplyScalar(t); o.quaternion.setFromUnitVectors(V(0, 1, 0), v); this.b[B.body].add(o); }
   headWorld(v = V()) { this.b[B.head].updateWorldMatrix(true, false); return v.setFromMatrixPosition(this.b[B.head].matrixWorld); }
   bleat() { this.bleatT = .9; }
+  // zeruje pozę skoku: przysiad, wierzgnięcie, sztywne nogi, przechył, pochylenie
+  still() { this.sq = this.kick = this.stiff = this.tw = this.pit = this.air = 0; }
   // act: {eat, drink, lie, sleep, happy, butt}
   update(dt) {
     const p = this.pose, t = this.t, a = this.act, b = this.b, d = this.d, T = time.value;
@@ -391,8 +393,15 @@ export class Goat {
       const l = this.root.worldToLocal(this.look.clone()).sub(V(0, d.h.y, d.h.z)); const yaw = clamp(Math.atan2(l.x, l.z), -1.25, 1.25), pit = clamp(-Math.atan2(l.y, Math.hypot(l.x, l.z)), -.55, .5);
       t.headY = yaw * .62 + t.headY * .25; t.neckY = yaw * .38; t.headX += pit * .7; t.neck += pit * .25; t.headZ += Math.sin(T * .5 + this.ph) * .12;
     }
-    if (a.eat || a.drink) { const low = a.high ? .95 : 1; t.neck = 1.75 * low; t.headX = a.high ? -.75 : -.5; t.pitch = a.high ? .05 : .2; t.jaw = a.eat ? (.5 + .5 * Math.sin(T * 13)) * .17 : (.5 + .5 * Math.sin(T * 9)) * .09; t.headY = a.eat ? Math.sin(T * 2.1) * .12 : 0; }
-    else if (this.chew > 0) { this.chew -= dt; t.jaw = (.5 + .5 * Math.sin(T * 12)) * .13; t.headZ += Math.sin(T * 12) * .02; }
+    // jedzenie: sięga, skubie i szarpie, a potem unosi głowę i żuje na boki; picie: chłepcze i oblizuje pyszczek
+    let jy = 0; const chewing = () => { t.jaw = (.5 + .5 * Math.sin(T * 10)) * .11; jy = Math.sin(T * 5 + .6) * .3; t.headZ += Math.sin(T * 5) * .035; t.headX += Math.sin(T * 10) * .018; };
+    this.bite = 0; this.lap = this.drip = false; if (a.eat || a.drink) this.et = (this.et || 0) + dt; else this.et = 0;
+    const down = (k = 1) => { t.neck = (a.high ? 1.66 : 1.75) * k; t.headX = a.high ? -.75 : -.5; t.pitch = a.high ? .05 : .2; };
+    if (a.eat) { const u = this.et % 3.5; if (u < 1.3) { down(); t.headY = Math.sin(this.et * 2) * .14; t.jaw = u < .7 ? .22 * Math.abs(Math.sin(u * 9)) : .03; if (u > .75) { const q = Math.sin((u - .75) / .55 * Math.PI); t.headX -= .2 * q; t.neck -= .14 * q; t.headZ = Math.sin(u * 26) * .12 * q; this.bite = 1; } } else { t.neck = a.high ? .5 : 1.12; t.headX = a.high ? 0 : -.3; t.pitch = a.high ? 0 : .1; t.headY = Math.sin(this.et * .9) * .3; this.bite = clamp(1 - (u - 1.3) / 1.7); chewing(); } }
+    else if (a.drink) { const u = this.et % 4.6; if (u < 3.1) { down(); if (u > .45) { this.lap = true; t.headX += Math.sin(T * 12) * .05; t.neck += Math.sin(T * 12 - 1) * .025; t.jaw = (.5 + .5 * Math.sin(T * 12)) * .13; } } else { t.neck = .55; t.headX = -.12; t.headY = Math.sin(u * 2) * .15; t.jaw = u < 4 ? (.5 + .5 * Math.sin(T * 8)) * .1 : 0; jy = Math.sin(T * 8) * .15; this.drip = u > 3.25 && u < 4; if (u > 3.5) t.happy = t.lid = 1; } }
+    else if (a.sniff) { t.neck = 1.35; t.headX = -.55 + Math.sin(T * 17) * .05; t.headY = Math.sin(T * 2.6) * .35; t.pitch = .05; }
+    else if (a.duck) { t.neck = 1.15; t.headX = -.6; t.headY *= .3; }
+    else if (this.chew > 0) { this.chew -= dt; chewing(); }
     if (a.happy) { t.headX -= .16; t.headZ += Math.sin(T * 2.4) * .16; t.lid = 1; t.neck -= .06; }
     if (a.sleep) { t.neck = .5; t.headX = .02; t.headY = .3; t.headZ = .16; t.neckY = .25; t.lid = 1; }
     if (a.sad && !a.eat && !a.sleep) { t.neck += .28; t.headX += .2; }
@@ -400,17 +409,17 @@ export class Goat {
     if (this.bleatT > 0) { this.bleatT -= dt; t.jaw = .3 + Math.sin(T * 56) * .1; t.headX = -.28; t.neck = -.08; }
     this.blink -= dt; if (this.blink < 0) { this.blink = 1.8 + Math.random() * 3.5; this.bk = .16; } this.bk = Math.max(0, (this.bk || 0) - dt);
     for (const k in p) p[k] = damp(p[k], t[k], k === 'jaw' ? 26 : k === 'lie' ? 4 : k === 'lid' ? 12 : 7, dt);
-    const L = p.lie, br = Math.sin(T * (a.sleep ? 1.5 : 2.4) + this.ph) * .006;
+    const L = p.lie, sq = this.sq * (1 - L), br = Math.sin(T * (a.sleep ? 1.5 : 2.4) + this.ph) * .006;
     const bob = Math.abs(Math.sin(this.ph)) * .03 * mv * (1 + run);
-    b[B.body].position.y = lerp(d.y, d.r * .8, L) + br + bob - Math.max(0, p.pitch - .06) * .22; b[B.body].rotation.set(p.pitch + Math.sin(this.ph * (run > .6 ? 1 : 2)) * .05 * run - this.air * .22, 0, Math.sin(this.ph) * .035 * mv); b[B.body].scale.set(1 + br * 1.2, 1 + br, 1);
-    b[B.neck].rotation.set(p.neck + Math.sin(this.ph * 2) * .05 * mv, p.neckY, 0, 'YXZ'); b[B.head].rotation.set(p.headX - Math.sin(this.ph * 2 - .5) * .05 * mv, p.headY, p.headZ, 'YXZ'); b[B.jaw].rotation.x = p.jaw;
+    b[B.body].position.y = lerp(d.y, d.r * .8, L) + br + bob - Math.max(0, p.pitch - .06) * .22 - sq * .068; b[B.body].rotation.set(p.pitch + Math.sin(this.ph * (run > .6 ? 1 : 2)) * .05 * run - this.air * .1 + this.pit, 0, Math.sin(this.ph) * .035 * mv + this.tw); b[B.body].scale.set(1 + br * 1.2, 1 + br, 1);
+    b[B.neck].rotation.set(p.neck + Math.sin(this.ph * 2) * .05 * mv, p.neckY, 0, 'YXZ'); b[B.head].rotation.set(p.headX - Math.sin(this.ph * 2 - .5) * .05 * mv, p.headY, p.headZ, 'YXZ'); b[B.jaw].rotation.x = p.jaw; this.jy = damp(this.jy || 0, jy, 18, dt); b[B.jaw].rotation.y = this.jy;
     [B.FL, B.FR, B.BL, B.BR].forEach((k, i) => {
       const g = this.ph + (run > .55 ? [0, .5, 2.6, 3.1][i] : [0, Math.PI, Math.PI, 0][i]), A = (.42 + run * .3) * mv, up = Math.sin(g) * A, lo = Math.max(0, -Math.cos(g)) * (.75 + run * .5) * mv;
       const fr = i < 2, ly = fr ? [-1.2, 2.45] : [-1.35, 2.4], ar = this.air * (fr ? [-.75, .95][0] : .6), al = this.air * (fr ? 1.15 : .3);
-      b[k].rotation.x = lerp(up + ar - p.pitch * (fr ? 1.9 : .9), ly[0], L); b[k + 1].rotation.x = lerp(lo + al + (fr ? Math.max(0, p.pitch - .06) * 1.6 : 0), ly[1], L); b[k].rotation.z = L * (fr ? .05 : .22) * (i % 2 ? -1 : 1);
+      b[k].rotation.x = lerp(up + ar - p.pitch * (fr ? 1.9 : .9) + (fr ? 0 : this.kick * 1.15) + this.stiff * (fr ? -.16 : .16) - sq * .58, ly[0], L); b[k + 1].rotation.x = lerp(lo + al * (1 - this.kick * (fr ? 0 : 1.4)) + (fr ? Math.max(0, p.pitch - .06) * 1.6 : 0) + sq * 1.2, ly[1], L); b[k].rotation.z = L * (fr ? .05 : .22) * (i % 2 ? -1 : 1);
     });
     this.flick -= dt; if (this.flick < 0) { this.flick = 1.2 + Math.random() * 4; this.fk = [Math.random() < .6 ? .35 : 0, Math.random() < .6 ? .35 : 0]; } this.fk = (this.fk || [0, 0]).map(v => Math.max(0, v - dt));
-    const drop = (a.sad ? .38 : 0) + p.happy * -.35 + (a.sleep ? -.35 : 0) + run * .3 * Math.sin(this.ph * 2);
+    const drop = (a.sad ? .38 : 0) + p.happy * -.35 + (a.sleep ? -.35 : 0) + run * .3 * Math.sin(this.ph * 2) - (this.air + this.stiff) * .5;
     b[B.earL].rotation.set(0, Math.sin(this.fk[0] * 36) * .35, -drop * -1 + p.headZ * -.6 + Math.sin(T * 1.1) * .04); b[B.earR].rotation.set(0, -Math.sin(this.fk[1] * 36) * .35, drop * -1 + p.headZ * -.6 - Math.sin(T * 1.1) * .04);
     this.wag = damp(this.wag, a.happy || a.eat || this.wagT > 0 ? 1 : 0, 6, dt); this.wagT = Math.max(0, (this.wagT || 0) - dt);
     b[B.tail].rotation.set(-.12 - this.wag * .1, 0, Math.sin(T * 21) * .6 * this.wag + Math.sin(T * 1.3) * .08);

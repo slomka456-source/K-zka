@@ -45,6 +45,9 @@ export function play(n) {
   if (!ctx) return; const t = now() + .005;
   ({
     hammer: () => { tone(1250, t, .06, { v: .12, to: 900, type: 'square' }); tone(210, t, .1, { v: .3, to: 95 }); hiss(t, .05, 2400, .16); },
+    boing: () => { tone(190, t, .2, { v: .16, to: 430, type: 'triangle' }); tone(95, t, .16, { v: .16, to: 190 }); },
+    rustle: () => { for (let i = 0; i < 6; i++) hiss(t + i * .11 + Math.random() * .04, .1, 2200 + Math.random() * 1600, .09, .7); },
+    chirp: () => { for (let i = 0; i < 5; i++) tone(620 + i * 45, t + i * .065, .055, { v: .075, to: 900 + i * 40, type: 'triangle' }); },
     snow: () => { hiss(t, .13, 900, .26, .6); hiss(t + .02, .2, 3200, .1, .7); tone(150, t, .09, { v: .16, to: 80 }); },
     throw: () => hiss(t, .22, 1500, .07, .9),
     tap: () => tone(520, t, .07, { v: .09, to: 640 }),
