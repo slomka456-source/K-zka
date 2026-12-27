@@ -1,3 +1,8 @@
+## Wersja 8
+
+- Przestawianie wszystkiego: przytrzymaj rzecz palcem, przesuń i postaw
+- Można przenosić też koryto, paśnik, studnię i stóg siana
+
 ## Wersja 7
 
 - Koryto w zagrodzie: wsyp paszę, płatki owsiane albo mieszankę warzywną, a kózki same przyjdą jeść
