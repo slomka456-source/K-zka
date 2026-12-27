@@ -11,7 +11,7 @@ let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(h2(i, j), h2(i + 1, j), a), lerp(h2(i, j + 1), h2(i + 1, j + 1), a), b); };
 // zagroda rośnie na boki i do przodu, tył z domkiem zostaje w miejscu
-const SIZE = [[5.2, 4.6], [6.9, 5.7], [8.6, 6.9], [10.4, 8.1]], BACK = 4.6;
+const SIZE = [[5.2, 4.6], [6.9, 5.7], [8.6, 6.9], [10.4, 8.1], [12.2, 9.2], [14, 10.3]], BACK = 4.6;
 export const YARD = { x: 5.2, z: 4.6, level: 0 }, look = { house: 'naturalny' };
 const grow = () => [YARD.x - 5.2, YARD.z - 4.6], outside = (x, z, m) => Math.abs(x) > YARD.x + m || z > YARD.z + m || z < -BACK - m;
 const plants = [];

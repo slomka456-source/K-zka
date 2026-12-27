@@ -51,6 +51,10 @@ function greenhouse() { const g = new THREE.Group(), T = wood('#f3ede0'), k = wo
   const pane = (a, b, c, e) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([a, b, c, a, c, e].flatMap(v => [v.x, v.y, v.z]), 3)); q.computeVertexNormals(); return q; }, H = d / 2, X = w / 2, P = []; for (const s of [1, -1]) P.push(pane(V(-X, .24, s * H), V(X, .24, s * H), V(X, h, s * H), V(-X, h, s * H)), pane(V(-X, h, s * H), V(X, h, s * H), V(X, h + pk, 0), V(-X, h + pk, 0)), pane(V(s * X, .24, -H), V(s * X, .24, H), V(s * X, h, H), V(s * X, h, -H)), pane(V(s * X, h, -H), V(s * X, h, H), V(s * X, h + pk, 0), V(s * X, h + pk, 0)));
   const q = new THREE.Mesh(mergeGeometries(P), glass); q.renderOrder = 3; g.add(q); if (snowK.value) { const pts = [], cb = []; for (const s of [1, -1]) swag(V(-X, h - .03, s * (H + .05)), V(X, h - .03, s * (H + .05)), .08, 9, pts, cb); g.add(fairy(pts, cb, .022)); } return g; }
 
+function dairy() { // biało-niebieska serowarnia z bańkami na mleko i wielkim serem przy drzwiach
+  const o = { w: 2.3, d: 1.6, h: 1.25, pk: .8, szyld: 1 }, g = W.house('blekit', 'Serowarnia', o); g.position.set(0, 0, 0); if (snowK.value) { const q = houseWinter(o); q.traverse(c => c.keep = 1); g.add(q); } const m = new THREE.MeshPhongMaterial({ color: '#b9c0c4', shininess: 80, specular: '#fff' }), z = o.d / 2 + .3; for (const [x, k] of [[.78, 1], [1.02, .85]]) for (const [a, b, h, y] of [[.1, .11, .28, .14], [.06, .1, .08, .32], [.065, .065, .06, .385], [.075, .075, .022, .42]]) { const c = cyl(a * k, b * k, h * k, m, x, y * k, z + (k < 1 ? .13 : 0), 22); c.keep = 1; g.add(c); }
+  g.add(box(.5, .26, .3, wood('#a9764f'), -.92, .13, z, .02)); const s = cyl(.17, .17, .13, flat('#f0cd6e'), -.92, .43, z, 34), r = cyl(.172, .172, .03, flat('#dba53f'), -.92, .43, z, 34); s.rotation.x = r.rotation.x = Math.PI / 2; g.add(s, r); return pack(g); }
+
 // wall: połowa szerokości i głębokości ścian oraz ich przesunięcie, do kolizji
 // yard: od którego powiększenia zagrody budynek się mieści, r: promień, H: wysokość, n: ile sztuk można mieć
 Object.assign(W.DECOR, {
@@ -58,4 +62,5 @@ Object.assign(W.DECOR, {
   kurnik: { bud: 1, name: 'Kurnik', info: 'Kurki co rano zniosą jajka: +12 stokrotek', price: 220, r: 1.3, H: 1.4, wall: [.88, .9, .02], n: 1, yard: 0, th: [.6, .98], make: coop },
   szklarnia: { bud: 1, name: 'Szklarnia', info: 'Co rano marchewka i koniczyna', price: 260, r: 1.35, H: 1.55, wall: [1, .68, 0], n: 1, yard: 1, th: [.7, 1.12], make: greenhouse },
   stodola: { bud: 1, name: 'Stodoła', info: 'Co rano pełny paśnik siana', price: 400, r: 2.05, H: 2.8, wall: [1.56, 1.42, .28], n: 1, yard: 1, th: [1.3, 1.95], make: barn },
+  serownia: { bud: 1, name: 'Serowarnia', info: 'Zrobisz w niej kozie sery na sprzedaż', price: 500, r: 1.6, H: 2.05, wall: [1.2, 1.02, .16], n: 1, yard: 1, th: [1, 1.42], make: dairy },
 });
