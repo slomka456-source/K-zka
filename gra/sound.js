@@ -11,6 +11,7 @@ export function unlock() {
   apply(); ambience(); music();
 }
 export function apply() { if (!ctx) return; sfx.gain.value = opts.sound ? .9 : 0; amb.gain.value = opts.sound ? .5 : 0; mus.gain.value = opts.music ? .32 : 0; }
+let winter = false; export const setWinter = w => { winter = w; };
 export const setNight = n => { night = n; };
 document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
 
@@ -43,6 +44,8 @@ function hiss(t, len, f, v, q = 1, type = 'bandpass', out = sfx) { const s = ctx
 export function play(n) {
   if (!ctx) return; const t = now() + .005;
   ({
+    snow: () => { hiss(t, .13, 900, .26, .6); hiss(t + .02, .2, 3200, .1, .7); tone(150, t, .09, { v: .16, to: 80 }); },
+    throw: () => hiss(t, .22, 1500, .07, .9),
     tap: () => tone(520, t, .07, { v: .09, to: 640 }),
     munch: () => { hiss(t, .07, 1500, .16, 1.2); hiss(t + .05, .05, 700, .12, 1); },
     sip: () => tone(330 + Math.random() * 120, t, .09, { v: .07, to: 720 }),
@@ -74,5 +77,6 @@ function music() { // spokojna, oszczędna gitarka/kalimba
   const f = m => 440 * 2 ** ((m - 69) / 12), pl = (m, t, v) => { tone(f(m), t, 1.7, { v, type: 'triangle', out: mus }); tone(f(m) * 2, t, .5, { v: v * .28, out: mus }); };
   setInterval(() => { if (ctx.state !== 'running') return; if (next < now()) next = now() + .1; while (next < now() + 1.2) { const c = ch[bar % 8], B = .42; [0, 2, 3, 1, 3, 2].forEach((k, i) => pl(c[k] + 12 * (k === 0 ? 0 : 0), next + i * B + Math.random() * .012, i ? .11 : .17));
     if (night < .5 && bar % 4 !== 3) for (let i = 0; i < 6; i++) if (Math.random() < (i % 2 ? .22 : .42)) { last = Math.max(0, Math.min(5, last + (Math.random() * 3 | 0) - 1)); pl(sc[last], next + i * B, .1); }
+    if (winter) for (let i = 0; i < 6; i += 2) for (const d of [0, .06]) hiss(next + i * B + d, .09, 7600, .045, 3, 'bandpass', mus); // dzwoneczki sań
     next += B * 6; bar++; } }, 300);
 }

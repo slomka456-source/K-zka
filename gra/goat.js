@@ -363,6 +363,10 @@ export class Goat {
       } else if (kind === 'kapelusz') {
         const s = std('#e0bd77', .95), pr = [[0, .085], [.045, .083], [.07, .065], [.078, .012], [.09, .004], [.15, -.004], [.165, .008], [.15, -.009], [.078, -.004]].map(q => new THREE.Vector2(...q)); const h = new THREE.Mesh(new THREE.LatheGeometry(pr, 32), s); h.castShadow = true; g.add(h); const r = new THREE.Mesh(new THREE.CylinderGeometry(.0775, .0795, .02, 32, 1, true), std(c)); r.position.y = .021; g.add(r);
         g.position.set(0, .128 * hs, -.005); g.rotation.x = -.1;
+      } else if (kind === 'mikolaj') {
+        const m = std(c, .95), f = std('#f6f1ea', 1), R = .082, cv = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, .07, -.004), V(.018, .125, -.02), V(.062, .145, -.04), V(.105, .115, -.05)]), t = new THREE.TubeGeometry(cv, 26, 1, 20), P = t.attributes.position;
+        for (let i = 0; i <= 26; i++) { const o = cv.getPointAt(i / 26), r = R * (1 - (i / 26) ** 1.25 * .84); for (let j = 0; j <= 20; j++) { const k = i * 21 + j, v = V().fromBufferAttribute(P, k).sub(o).multiplyScalar(r).add(o); P.setXYZ(k, v.x, v.y, v.z); } } t.computeVertexNormals(); const h = new THREE.Mesh(t, m); h.castShadow = true; g.add(h);
+        const b = new THREE.Mesh(new THREE.TorusGeometry(R, .023, 12, 34), f); b.rotation.x = Math.PI / 2; b.castShadow = true; g.add(b); const p = new THREE.Mesh(new THREE.SphereGeometry(.028, 16, 12), f); p.position.set(.112, .1, -.052); g.add(p); g.position.set(0, .122 * hs, -.004); g.rotation.x = -.12;
       } else if (kind === 'kokarda') {
         for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.SphereGeometry(.034, 16, 12), std(c)); q.scale.set(1.1, .75, .45); q.position.x = s * .035; q.rotation.z = s * .3; g.add(q); } g.add(new THREE.Mesh(new THREE.SphereGeometry(.014, 12, 10), std(c))); g.position.set(.082 * hs, .118 * hs, .03); g.rotation.set(-.2, .5, -.5);
       }
