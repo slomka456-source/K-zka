@@ -1,3 +1,10 @@
+## Wersja 3
+
+- Zagrodę można powiększyć, i to trzy razy
+- Nowe budynki: drugi domek, kurnik, szklarnia i stodoła
+- Budynki stawiasz sama, stukając młotkiem
+- W stadzie zmieści się do 12 kózek
+
 ## Wersja 2
 
 - Zima w zagrodzie: pada śnieg, a kózki zostawiają ślady
