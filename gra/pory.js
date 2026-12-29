@@ -8,9 +8,10 @@ import { px } from './zima.js';
 const { V, C, rr, mesh, box, cyl, ball, wood, flat, snowK, poraK, pogodaK, nightK } = W, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), pick = a => a[Math.random() * a.length | 0], R = (a, b) => a + Math.random() * (b - a);
 
 export const PORY = { wiosna: 'Wiosna', lato: 'Lato', jesien: 'Jesień', zima: 'Zima' };
-// wybór gracza albo prawdziwa pora roku z kalendarza; stare zapisy mają tylko opts.zima
+// wybór gracza albo kolejna pora w cyklu gry (S.por: k co teraz, od którego dnia); kalendarz tylko na sam początek
+export const DNI = 3, nastepna = k => ({ wiosna: 'lato', lato: 'jesien', jesien: 'zima', zima: 'wiosna' })[k];
 const wiatr = { value: 0 }, spad = { value: 0 }; // droga liści i kropel z wiatrem oraz w dół
-export function pora(o) { if (PORY[o?.pora]) return o.pora; if (o?.pora !== 'auto') { if (o?.zima === true) return 'zima'; if (o?.zima === false) return 'lato'; } return ['zima', 'wiosna', 'lato', 'jesien'][(new Date().getMonth() + 1) % 12 / 3 | 0]; }
+export function pora(o, por) { if (PORY[o?.pora]) return o.pora; if (o?.pora !== 'auto') { if (o?.zima === true) return 'zima'; if (o?.zima === false) return 'lato'; } if (PORY[por?.k]) return por.k; return ['zima', 'wiosna', 'lato', 'jesien'][(new Date().getMonth() + 1) % 12 / 3 | 0]; }
 export function ustawPore(p) { poraK.value.x = p === 'wiosna' ? 1 : 0; poraK.value.y = p === 'jesien' ? 1 : 0; }
 
 /* ---------- pogoda ---------- */

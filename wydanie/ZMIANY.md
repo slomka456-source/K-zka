@@ -1,3 +1,8 @@
+## Wersja 16
+
+- Pory roku zmieniają się dużo szybciej: nowa przychodzi co 3 dni w grze
+- W ustawieniach widać, za ile nocy będzie następna. Ulubioną porę nadal można zostawić na stałe
+
 ## Wersja 15
 
 - Do zagrody przychodzi listonosz! Kózka przynosi list w pyszczku, a pieczęć przełamujesz palcem
