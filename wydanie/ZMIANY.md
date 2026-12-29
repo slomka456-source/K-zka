@@ -1,3 +1,11 @@
+## Wersja 18
+
+- Nowy budynek: duża, przytulna stodoła za płotem, z wejściem prosto z zagrody
+- W stodole żadna kózka nie boi się burzy
+- Łóżka z sianka: ułóż siano, ugłaszcz je palcem i dobierz kocyk
+- Stare siano trzeba co kilka nocy wymienić, a w ogródku działa jak nawóz i daje podwójny plon
+- Zdjęcia z listów można powiesić na ścianach w stodole
+
 ## Wersja 17
 
 - Drobne poprawki
