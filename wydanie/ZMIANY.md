@@ -1,3 +1,12 @@
+## Wersja 11
+
+- Nowa, realistyczna grafika: kózki z prawdziwym futerkiem, gęsta trawa i rozmyte tło. Włączysz ją w Ustawieniach, w punkcie Grafika
+- Wielki cel: odbuduj stary wiatrak za zagrodą w 6 etapach. Gotowy co rano daje stokrotki
+- Ogródek w szklarni: siej, podlewaj i zbieraj marchew, koniczynę, truskawki, pszenicę i dynie
+- Zawody kózek: płotki, slalom, równoważnia i skok wzwyż, cztery ligi i puchary
+- Album ze wstążkami za osiągnięcia, nagrody w stokrotkach i tytuły dla zagrody
+- Nowe dekoracje: pergola, fontanna, altanka i balon
+
 ## Wersja 10
 
 - Obok zagrody mieszkają teraz sąsiedzi: pan Antoni z kozami, Zuzia z królikami, pani Halinka z owcami i pan Staszek ze świnkami

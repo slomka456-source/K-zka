@@ -1,6 +1,7 @@
 // Sąsiedzi: cztery małe gospodarstwa obok zagrody, ich zwierzęta i gospodarze.
 import * as THREE from 'three';
 import { Goat, COATS, surfaceNets, furMaterial, eyeTexture, time, damp } from './goat.js';
+import { isReal } from './styl.js';
 import * as W from './world.js';
 import { ell, cap, join } from './szop.js';
 import { smooth } from './zdrowie.js';
@@ -49,7 +50,7 @@ const KROL = [['#f6efe4', '#fffaf2', '#f3d3c9'], ['#a9805c', '#f0dfc8', '#e8b9a6
 export class Zwierz {
   constructor(kind, i = 0) {
     this.kind = kind; this.i = i; this.D = GAT[kind]; this.root = new THREE.Group(); this.ph = Math.random() * 6; this.blink = 1 + Math.random() * 3; this.e = 0; this.l = 0; this.j = 0; this.legs = []; this.ears = []; this.dirt = { value: 0 };
-    if (kind === 'koza') { const k = ['srebrna', 'karmel', 'pas'][i % 3]; this.goat = new Goat({ kid: i === 2, coat: COATS[k], seed: 5 + i }); this.goat.setShells(8); this.root.add(this.goat.root); this.root.scale.setScalar(this.D.sc * (i === 2 ? .8 : 1)); return; }
+    if (kind === 'koza') { const k = ['srebrna', 'karmel', 'pas'][i % 3]; this.goat = new Goat({ kid: i === 2, coat: COATS[k], seed: 5 + i }); this.goat.setShells(8, isReal() ? 9000 : 0); this.root.add(this.goat.root); this.root.scale.setScalar(this.D.sc * (i === 2 ? .8 : 1)); return; }
     const b = this.body = new THREE.Group(), h = this.head = new THREE.Group(); this.root.add(b); b.add(h); this.root.scale.setScalar(this.D.sc * [1, .94, 1.03, .9, .97][i % 5]); this[kind](b, h, i); b.traverse(q => q.isMesh && (q.castShadow = q.material !== biel));
   }
   swinka(b, h, i) {
