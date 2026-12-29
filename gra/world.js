@@ -24,11 +24,11 @@ export const snowK = { value: 0 };
 // realistyczne drewno: głębsze słoje i wypukłość liczona z rysunku drewna
 const WOODC = `
 #ifdef USE_MAP
-if(uReal>.5){float wl=texture2D(map,vMapUv).g*.6+texture2D(map,vMapUv*vec2(1.7,3.1)+.37).g*.4;diffuseColor.rgb*=mix(.74,1.12,smoothstep(.72,.95,wl))*vec3(1.,.99,1.);diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.33,.45,.22))*vec3(1.22,1.02,.84),.4)*1.12;}
+if(uReal>.5){float wl=texture2D(map,vMapUv).g*.6+texture2D(map,vMapUv*vec2(1.7,3.1)+.37).g*.4;diffuseColor.rgb*=mix(.74,1.12,smoothstep(.66,1.,wl))*vec3(1.,.99,1.);diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.33,.45,.22))*vec3(1.22,1.02,.84),.4)*1.12;}
 #endif
 `, WOODN = `
 #ifdef USE_MAP
-if(uReal>.5){float wh=texture2D(map,vMapUv).g*.6+texture2D(map,vMapUv*vec2(1.7,3.1)+.37).g*.4;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);vec3 gd=sign(dt)*(dFdx(wh)*r1+dFdy(wh)*r2)*.02;vec3 wn=abs(dt)*normal-gd;if(dot(wn,wn)>1e-16)normal=normalize(wn*1e4);}
+if(uReal>.5){vec2 wx=dFdx(vMapUv),wy=dFdy(vMapUv);float wf=1.-smoothstep(.6,2.2,max(length(wx),length(wy))*256.);if(wf>.01){float w0=texture2D(map,vMapUv).g,wa=texture2D(map,vMapUv+wx).g-w0,wb=texture2D(map,vMapUv+wy).g-w0;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);vec3 wn=abs(dt)*normal-sign(dt)*(wa*r1+wb*r2)*.012*wf;if(dot(wn,wn)>1e-16)normal=normalize(wn*1e4);}}
 #endif
 `;
 const snowy = m => { m.onBeforeCompile = s => { s.uniforms.uSnow = snowK; s.uniforms.uReal = real; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow;uniform float uReal;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WOODN).replace('#include <color_fragment>', '#include <color_fragment>\n' + WOODC + 'float sUp=dot(normalize(vNormal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.92,.97),uSnow*smoothstep(.5,.78,sUp));'); }; return m; };
@@ -42,7 +42,7 @@ const grain = canvasTex(256, 256, (x, w, h) => {
   x.fillStyle = '#efe9e2'; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 190; i++) { const y = rnd() * h, d = rnd(); x.strokeStyle = d > .5 ? `rgba(112,82,58,${rr(.03, .13)})` : `rgba(255,250,240,${rr(.1, .4)})`; x.lineWidth = rr(.5, 2.4); x.beginPath(); x.moveTo(0, y); const a = rr(-5, 5); x.bezierCurveTo(w * .3, y + a, w * .6, y - a, w, y); x.stroke(); }
   for (let i = 0; i < 4; i++) { const X = rnd() * w, Y = rnd() * h; for (let k = 5; k > 0; k--) { x.strokeStyle = `rgba(112,80,58,${.04 + (5 - k) * .035})`; x.beginPath(); x.ellipse(X, Y, k * 4.5, k * 1.9, 0, 0, 7); x.stroke(); } }
-}, 1);
+}, 1); grain.anisotropy = 8;
 const mats = {};
 export const wood = c => mats['w' + c] ||= snowy(new THREE.MeshLambertMaterial({ color: c, map: grain }));
 export const flat = (c, o) => o ? new THREE.MeshLambertMaterial({ color: c, ...o }) : mats['f' + c] ||= (ROCK.includes(c) ? snowy : m => m)(new THREE.MeshLambertMaterial({ color: c }));
@@ -127,7 +127,7 @@ function swayMat(o, code) { const m = new THREE.MeshLambertMaterial(o); m.onBefo
    for(int i=0;i<12;i++){vec2 dd=wp.xz-uGoats[i].xz;float l=length(dd),r=uGoats[i].w;if(l<r){float f=1.-l/r;wp.xz+=dd/max(l,.01)*f*hh*.8;wp.y-=f*hh*.75;}}
    vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>', 'vec4 worldPosition=wp;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;varying float vT;varying float vR;' + SHADE).replace('#include <color_fragment>', '#include <color_fragment>\n' + code.f).replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);if(uReal>.5)normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);vec3 nonPerturbedNormal=normal;'); }; return m; }
 export function grass(scene, n, area, hf = hillH, ok = (x, z) => rnd() > dirtAt(x, z) * 1.6) {
-  const tuft = isReal() && !area()[2], m = new THREE.InstancedMesh(tuft ? tuftGeo() : bladeGeo(), swayMat({ side: THREE.DoubleSide }, { t: 'uv.y', k: '1.', v: 'vR=uv.x;', f: 'vec3 g0=meadow(vP);float v=gh(floor(vP*90.));diffuseColor.rgb=mix(g0*.93,g0*1.2+vec3(.035,.04,.012),vT*vT)*(.96+.08*v);if(uReal>.5){float q=gh(floor(vP*90.)+floor(vR*4.)*17.),lt=gn(vP*1.9)*.4+gn(vP*.45)*.6;vec3 tp=mix(vec3(.15,.205,.035),vec3(.5,.48,.12),q*.7+lt*.3);if(q>.96)tp=vec3(.42,.34,.15);diffuseColor.rgb=mix(tp*.16,tp*(.85+.95*fract(q*7.3)),smoothstep(0.,.85,vT))*mix(.8,1.1,lt);}if(uSnow>.5)diffuseColor.rgb=mix(vec3(.5,.47,.33),vec3(.8,.85,.9),smoothstep(.35,1.,vT));' }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+  const tuft = isReal() && !area()[2], m = new THREE.InstancedMesh(tuft ? tuftGeo() : bladeGeo(), swayMat({ side: THREE.DoubleSide }, { t: 'uv.y', k: '1.', v: 'vR=uv.x;', f: 'vec3 g0=meadow(vP);float v=gh(floor(vP*90.));diffuseColor.rgb=mix(g0*.93,g0*1.2+vec3(.035,.04,.012),vT*vT)*(.96+.08*v);if(uReal>.5){float q=gh(floor(vP*90.)+floor(vR*4.)*17.),lt=gn(vP*1.9)*.4+gn(vP*.45)*.6;vec3 tp=mix(vec3(.15,.205,.035),vec3(.5,.48,.12),q*.7+lt*.3);if(q>.96)tp=vec3(.42,.34,.15);diffuseColor.rgb=mix(tp*.16,tp*(.85+.95*fract(q*7.3)),smoothstep(0.,.85,vT))*mix(.8,1.1,lt);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.295,.07)*mix(.75,1.15,lt)*mix(.7,1.1,vT),smoothstep(2.,8.,length(vViewPosition))*.8);}if(uSnow>.5)diffuseColor.rgb=mix(vec3(.5,.47,.33),vec3(.8,.85,.9),smoothstep(.35,1.,vT));' }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   let i = 0, guard = 0; while (i < n && guard++ < n * 4) { const [x, z, far] = area(); if (!ok(x, z)) continue; const h = (far ? rr(.1, .22) : rr(.045, .095)) * (.6 + n2(x * .8, z * .8) * .9) * (tuft ? 1.3 : 1), w = far ? .021 : tuft ? .0112 : .0125; E.set(rr(-.5, .5), rnd() * 6.28, rr(-.5, .5)); M.compose(V(x, hf(x, z) - .01, z), Q.setFromEuler(E), V(w, h, w)); m.setMatrixAt(i++, M); }
   m.count = i; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); m.userData.full = i; if (hf === hillH) plants.push(m); return m;
 }

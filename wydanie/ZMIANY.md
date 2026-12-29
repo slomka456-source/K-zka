@@ -1,3 +1,8 @@
+## Wersja 14
+
+- Realistyczna grafika: drewno i trawa nie migoczą już przy ruchu kamery
+- Napis na tabliczce w ogródku mieści się w całości
+
 ## Wersja 13
 
 - Realistyczna grafika: tło nie jest już rozmyte, cała zagroda jest ostra

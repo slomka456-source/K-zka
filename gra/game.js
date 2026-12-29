@@ -769,7 +769,7 @@ let pre = null;
 function preStoi() { const a = pre; a.pos.set(0, 0, 1.2); a.h = .35; a.run(function* () { while (true) { yield* a.wt(rnd(4, 7)); if (Math.random() < .5) a.rig.wagT = 2; } }(), true); }
 // Ekran startowy: kamera zjeżdża z nieba do zagrody, kózki podskakują, na końcu przycisk „Graj”.
 let tyt = null; const potem = [], po = (f, ms) => tyt ? potem.push([f, ms]) : setTimeout(f, ms), ease = x => (x = clamp(x), x * x * (3 - 2 * x));
-const NOWOSCI = ['Realistyczna grafika: tło nie jest już rozmyte, cała zagroda jest ostra'];
+const NOWOSCI = ['Realistyczna grafika: drewno i trawa nie migoczą już przy ruchu kamery', 'Tło nie jest już rozmyte, cała zagroda jest ostra'];
 function tytulUstaw() {
   tyt.stan = state; state = 'tytul'; $('#ui').hidden = $('#intro').hidden = true; $('#tytul').hidden = false; $('#tytul').classList.remove('off', 'go'); $('#tSet').hidden = tyt.stan === 'intro';
   tyt.ukryte = [...decor, ...fixed, ...daisies].filter(o => o?.visible && Math.abs(o.position.x) < 2.6 && o.position.z > -2.2); tyt.ukryte.forEach(o => o.visible = false);
