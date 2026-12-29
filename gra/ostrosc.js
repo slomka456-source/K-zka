@@ -1,4 +1,4 @@
-// Obraz jak z aparatu (tylko realistyczna grafika): rozmyte tło, delikatna kolorystyka i przyciemnione rogi.
+// Obraz jak z aparatu (tylko realistyczna grafika): delikatna kolorystyka i przyciemnione rogi. Rozmycie tła (moc > 0) jest wyłączone na życzenie właściciela.
 import * as THREE from 'three';
 const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const COC = `uniform sampler2D tD;uniform float near,far,F,moc;
@@ -22,11 +22,11 @@ export class Ostrosc {
     this.a = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture: D }); this.b = new THREE.WebGLRenderTarget(w, h, o); this.c = new THREE.WebGLRenderTarget(w, h, o);
   }
   usun() { this.a?.depthTexture.dispose(); this.a?.dispose(); this.b?.dispose(); this.c?.dispose(); this.a = null; }
-  render(r, scene, cam, F, moc = 1) {
+  render(r, scene, cam, F, moc = 0) {
     this.w.moc.value = 1.25 * moc;
     const s = r.getDrawingBufferSize(new THREE.Vector2()); this.size(s.x, s.y); const w = this.w, { a, b, c } = this, go = (m, t) => { this.q.material = m; r.setRenderTarget(t); r.render(this.sc, this.cam); };
     w.near.value = cam.near; w.far.value = cam.far; w.F.value = F; w.tD.value = a.depthTexture; r.setRenderTarget(a); r.render(scene, cam); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
-    this.m1.uniforms.px.value.set(1.5 / s.x, 1.5 / s.y); this.m3.uniforms.px.value.set(1.3 / b.width, 1.3 / b.height); this.m1.uniforms.tC.value = a.texture; go(this.m1, b); const R = s.y * .0125; this.m2.uniforms.px.value.set(R / s.x, R / s.y); this.m2.uniforms.tB.value = b.texture; go(this.m2, c);
+    this.m1.uniforms.px.value.set(1.5 / s.x, 1.5 / s.y); this.m3.uniforms.px.value.set(1.3 / b.width, 1.3 / b.height); this.m1.uniforms.tC.value = a.texture; if (moc > 0) go(this.m1, b); const R = s.y * .0125; this.m2.uniforms.px.value.set(R / s.x, R / s.y); this.m2.uniforms.tB.value = b.texture; if (moc > 0) go(this.m2, c);
     this.m3.uniforms.tC.value = a.texture; this.m3.uniforms.tB.value = c.texture; go(this.m3, null); r.shadowMap.autoUpdate = sh;
   }
 }

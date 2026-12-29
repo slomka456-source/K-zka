@@ -1,3 +1,7 @@
+## Wersja 13
+
+- Realistyczna grafika: tło nie jest już rozmyte, cała zagroda jest ostra
+
 ## Wersja 12
 
 - Nowy wygląd całej gry: wesołe napisy, duże kolorowe przyciski i drewniany pasek na dole
