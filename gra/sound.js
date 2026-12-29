@@ -13,6 +13,8 @@ export function unlock() {
 export function apply() { if (!ctx) return; sfx.gain.value = opts.sound ? .9 : 0; amb.gain.value = opts.sound ? .5 : 0; mus.gain.value = opts.music ? .32 : 0; }
 let winter = false; export const setWinter = w => { winter = w; };
 export const setNight = n => { night = n; };
+// deszcz: miękki szum i pojedyncze krople; wi: siła wiatru
+let desz = null, dV = 0; export function setDeszcz(v, wi = .5) { dV = v; if (!ctx) return; if (!desz) { if (v < .02 && wi < 1.2) return; const mk = (type, f, q) => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(amb); s.start(0, Math.random()); return g.gain; }; desz = [mk('bandpass', 2600, .4), mk('lowpass', 700, .3), mk('bandpass', 420, .9)]; } const t = now(), k = Math.min(1.3, v); desz[0].setTargetAtTime(k * .13, t, .4); desz[1].setTargetAtTime(k * .16, t, .4); desz[2].setTargetAtTime(Math.max(0, wi - 1) * .13 * (.7 + .3 * Math.sin(t * .8)), t, .5); }
 document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
 
 // „Me-e-e-e”: impulsy krtani (szorstkie, lekko nierówne) przepuszczone przez formanty małej kozy.
@@ -44,6 +46,11 @@ function hiss(t, len, f, v, q = 1, type = 'bandpass', out = sfx) { const s = ctx
 export function play(n) {
   if (!ctx) return; const t = now() + .005;
   ({
+    grzmot: () => { for (const [d, f, v, l] of [[0, 130, .3, 1.2], [.25, 85, .34, 2.2], [.9, 65, .2, 2.4]]) hiss(t + d, l, f, v, .5, 'lowpass'); tone(52, t + .1, 1.8, { v: .16, to: 34, a: .2 }); },
+    plusk: () => { hiss(t, .16, 1300, .2, .6); for (let i = 0; i < 4; i++) tone(420 + Math.random() * 500, t + i * .035, .08, { v: .06, to: 1100 }); },
+    liscie: () => { for (let i = 0; i < 5; i++) hiss(t + i * .06, .14, 3400 + Math.random() * 1500, .11, .8); },
+    papier: () => { hiss(t, .1, 4200, .1, .8); hiss(t + .09, .14, 3000, .07, .7); },
+    list: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i * .11, .55, { v: .08, type: 'triangle' })),
     hammer: () => { tone(1250, t, .06, { v: .12, to: 900, type: 'square' }); tone(210, t, .1, { v: .3, to: 95 }); hiss(t, .05, 2400, .16); },
     sneeze: () => { tone(300, t, .4, { v: .05, to: 520, type: 'triangle' }); hiss(t + .5, .16, 3400, .2, .6); tone(720, t + .5, .13, { v: .1, to: 330, type: 'triangle' }); },
     heart: () => { tone(72, t, .11, { v: .4, to: 48 }); tone(64, t + .17, .13, { v: .3, to: 42 }); },
@@ -83,7 +90,7 @@ function ambience() {
   const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = .045; l.frequency.value = .09; lg.gain.value = .025; l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(amb); s.start(); l.start();
   const loop = () => { setTimeout(loop, night > .5 ? 900 + Math.random() * 900 : 1800 + Math.random() * 4500); if (ctx.state !== 'running' || !opts.sound) return; const t = now() + .02;
     if (night > .5) { for (let i = 0; i < 4; i++) tone(4300, t + i * .06, .045, { v: .02, out: amb }); return; }
-    const b = 2300 + Math.random() * 1500, n = 2 + Math.random() * 4 | 0, k = Math.random(); for (let i = 0; i < n; i++) tone(b * (1 + (k > .5 ? .12 * (i % 2) : i * .04)), t + i * .13, .1, { v: .035, to: b * (k > .5 ? 1.25 : .85), out: amb, a: .02 }); };
+    if (dV > .5) return; const b = 2300 + Math.random() * 1500, n = 2 + Math.random() * 4 | 0, k = Math.random(); for (let i = 0; i < n; i++) tone(b * (1 + (k > .5 ? .12 * (i % 2) : i * .04)), t + i * .13, .1, { v: .035, to: b * (k > .5 ? 1.25 : .85), out: amb, a: .02 }); };
   loop();
 }
 function music() { // spokojna, oszczędna gitarka/kalimba

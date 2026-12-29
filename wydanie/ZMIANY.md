@@ -1,3 +1,12 @@
+## Wersja 15
+
+- Do zagrody przychodzi listonosz! Kózka przynosi list w pyszczku, a pieczęć przełamujesz palcem
+- Listy mogą mieć zdjęcia, a trzy z nich powiesisz w ramkach w domku
+- Cztery pory roku: kwitnące drzewa, letnia łąka, złote liście i śnieg. Zmienisz je w ustawieniach
+- Deszcz, burza, mgła, śnieżyca i tęcza
+- Kózki chowają się przed deszczem w domku, a potem skaczą w kałużach
+- Nowe w zagrodzie: kopa liści do skakania, dynie, tulipany i parasol
+
 ## Wersja 14
 
 - Realistyczna grafika: drewno i trawa nie migoczą już przy ruchu kamery

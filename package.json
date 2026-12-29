@@ -1,1 +1,1 @@
-{"name":"kozka","private":true,"dependencies":{"esbuild":"0.28.2","three":"0.170.0"}}
+{"name":"kozka","private":true,"dependencies":{"@noble/ciphers":"^2.5.0","@noble/hashes":"^2.5.1","esbuild":"0.28.2","three":"0.170.0"}}

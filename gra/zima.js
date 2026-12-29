@@ -7,12 +7,11 @@ const { V, C, rr, rnd, n2, mesh, box, cyl, ball, wood, flat, snowK, nightK } = W
 const lerp = (a, b, t) => a + (b - a) * t;
 export const px = { value: 800 }, lit = { value: 0 }; // wysokość ekranu w pikselach i jasność lampek
 const SNOW = '#f3f7fc', snowMat = () => flat(SNOW);
-// od początku grudnia do końca stycznia, chyba że gracz wybierze inaczej
-export const season = o => o?.zima ?? [11, 0].includes(new Date().getMonth());
+
 
 /* ---------- świerki ---------- */
 const needleTex = () => W.canvasTex(128, 128, x => { x.clearRect(0, 0, 128, 128); x.lineCap = 'round'; x.strokeStyle = '#c9c4b4'; x.lineWidth = 5; x.beginPath(); x.moveTo(64, 122); x.lineTo(64, 14); x.stroke(); for (let i = 0; i < 30; i++) { const t = i / 30, s = i % 2 ? 1 : -1, y = 118 - t * 98, L = 50 * (1 - t * .6), v = 190 + rnd() * 65 | 0; x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = 4.6; x.beginPath(); x.moveTo(64, y); x.quadraticCurveTo(64 + s * L * .6, y - L * .25, 64 + s * L, y - L * .62 + rr(-4, 4)); x.stroke(); } });
-let nm; const needleMat = () => nm ||= W.foliageMat(needleTex());
+let nm; const needleMat = () => nm ||= W.foliageMat(needleTex(), 1);
 function needles(L) { const P = [], N = [], U = [], K = [], S = [], I = []; let v = 0; for (const { p, n, c, s } of L) { const rot = rnd() * 6.28; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); U.push((x + 1) / 2, (y + 1) / 2); K.push(c.r, c.g, c.b); S.push(s, rot); } I.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; }
   const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', K, 3], ['sr', S, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(I); const q = new THREE.Mesh(g, needleMat()); q.frustumCulled = false; return q; }
 const FIR = ['#4f7a5a', '#5a8560', '#476f58', '#64896a'];
@@ -43,8 +42,8 @@ export function houseWinter({ w = 3.3, d = 1.95, h = 1.55, pk = 1.05, szyld } = 
 export function fenceWinter() { const { x, z } = W.YARD, bk = -4.6, pts = [], cb = [], run = (a, b) => { const n = Math.round(a.distanceTo(b) / 1.3); for (let i = 0; i < n; i++) swag(a.clone().lerp(b, i / n), a.clone().lerp(b, (i + 1) / n), .11, 4, pts, cb); }, y = .8, o = .07; run(V(-x + o, y, bk + o), V(-x + o, y, z)); run(V(x - o, y, bk + o), V(x - o, y, z)); run(V(-x, y, z - o), V(-.95, y, z - o)); run(V(.95, y, z - o), V(x, y, z - o)); run(V(-x, y, bk + o), V(x, y, bk + o)); return fairy(pts, cb); }
 
 /* ---------- padający śnieg ---------- */
-export function snowfall(scene, n = 850) { const p = [], a = []; for (let i = 0; i < n; i++) { p.push(Math.random() * 15, Math.random() * 8, Math.random() * 15); a.push(Math.random()); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('r', new THREE.Float32BufferAttribute(a, 1));
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: time, uN: nightK, uPx: px }, vertexShader: 'attribute float r;uniform float uT,uPx;varying float vA;void main(){vec3 b=vec3(15.,8.,15.),p=position;p.y-=uT*(.45+r*.45);p.x+=uT*.12+sin(uT*.7+r*40.)*.28;p.z+=cos(uT*.6+r*70.)*.28;p=mod(p-cameraPosition+b*.5,b)-b*.5+cameraPosition;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.022+r*.026)*uPx*.5*projectionMatrix[1][1]/-m.z,1.5,26.);vA=smoothstep(.7,1.8,-m.z)*smoothstep(9.,6.,-m.z);}', fragmentShader: 'uniform float uN;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.)*mix(1.,.8,uN),smoothstep(.5,.12,d)*.9*vA);}' });
+export function snowfall(scene, n = 2600) { const p = [], a = []; for (let i = 0; i < n; i++) { p.push(Math.random() * 15, Math.random() * 8, Math.random() * 15); a.push(Math.random()); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('r', new THREE.Float32BufferAttribute(a, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: time, uN: nightK, uPx: px, uI: { value: 1 }, uX: { value: 0 } }, vertexShader: 'attribute float r;uniform float uT,uPx,uI,uX;varying float vA;void main(){vec3 b=vec3(15.,8.,15.),p=position;p.y-=uT*(.45+r*.45);p.x+=uX+sin(uT*.7+r*40.)*.28;p.z+=cos(uT*.6+r*70.)*.28;p=mod(p-cameraPosition+b*.5,b)-b*.5+cameraPosition;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.022+r*.026)*uPx*.5*projectionMatrix[1][1]/-m.z,1.5,26.);vA=smoothstep(.7,1.8,-m.z)*smoothstep(9.,6.,-m.z)*step(fract(r*7.),uI);}', fragmentShader: 'uniform float uN;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.)*mix(1.,.8,uN),smoothstep(.5,.12,d)*.9*vA);}' });
   const q = new THREE.Points(g, m); q.frustumCulled = false; q.renderOrder = 5; scene.add(q); return q; }
 
 /* ---------- ślady racic ---------- */

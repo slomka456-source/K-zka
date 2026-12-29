@@ -4,6 +4,7 @@ Gra 3D na telefon (Three.js, po polsku). Aplikacja na Androida pobiera nowe wyda
 
 - `gra/`: kod gry. Zmieniaj tylko tutaj.
 - `wydanie/`: gotowe, podpisane wydania. Tworzy je `narzedzia/wydaj.py`, nie edytuj ręcznie.
+- Gałąź `poczta`: zaszyfrowane listy ze zdjęciami (`lista.json` i `l/<id>.bin`), wysyłane z gry przez GitHub API. Kod: `gra/poczta.js`. Nie zmieniaj formatu ani soli klucza, bo stare listy przestaną się otwierać. Kodu skrzynki, klucza z GitHuba i treści listów nigdy nie zapisuj w repozytorium.
 - `android/`: aplikacja. Nowy APK jest potrzebny tylko przy zmianach w tym katalogu (zwiększ wtedy `versionCode`).
 
 ## Zasady

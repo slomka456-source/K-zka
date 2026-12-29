@@ -1,7 +1,9 @@
 package pl.kozka.gra;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,6 +26,8 @@ import java.security.spec.X509EncodedKeySpec;
 public class MainActivity extends Activity {
     private static final String ADRES = "https://raw.githubusercontent.com/slomka456-source/K-zka/main/wydanie/";
     private static final long CZAS_STARTU = 45000;
+    private static final int ZDJECIA = 7;
+    private ValueCallback<Uri[]> wybor;
     private WebView web;
     private Updater upd;
     private volatile boolean ready;
@@ -41,6 +46,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public int version() { return upd == null ? 0 : upd.version(); }
         @JavascriptInterface public void checkNow() { look(true); }
         @JavascriptInterface public void install() { download(); }
+        /** Otwiera stronę GitHuba w przeglądarce telefonu; innych adresów nie. */
+        @JavascriptInterface public void otworz(String url) {
+            if (url == null || !url.startsWith("https://github.com/")) return;
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { android.util.Log.i("Kozka", "przeglądarka: " + e); }
+        }
         @JavascriptInterface public void ready() { ready = true; if (upd != null) { upd.ready(); if (upd.offerVersion() > upd.version()) tell(false); } }
         @JavascriptInterface public String load() { String s = p.getString("zapis", ""); return s.isEmpty() ? "null" : s; }
     }
@@ -56,10 +66,19 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
+        s.setAllowContentAccess(true); // potrzebne do zdjęć wybranych z galerii
         web.addJavascriptInterface(new Store(getSharedPreferences("kozka", MODE_PRIVATE)), "KozkaApp");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+        });
+        // wybór zdjęć do listu
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (wybor != null) wybor.onReceiveValue(null);
+                wybor = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try { startActivityForResult(Intent.createChooser(i, "Wybierz zdjęcie"), ZDJECIA); return true; } catch (Exception e) { wybor = null; return false; }
+            }
         });
         setContentView(web, new ViewGroup.LayoutParams(-1, -1));
         try {
@@ -68,6 +87,18 @@ public class MainActivity extends Activity {
         } catch (Exception e) { upd = null; }
         start();
         immersive();
+    }
+
+    @Override protected void onActivityResult(int kod, int wynik, Intent d) {
+        if (kod != ZDJECIA) { super.onActivityResult(kod, wynik, d); return; }
+        ValueCallback<Uri[]> cb = wybor; wybor = null;
+        if (cb == null) return;
+        Uri[] u = null;
+        if (wynik == RESULT_OK && d != null) {
+            if (d.getClipData() != null) { u = new Uri[d.getClipData().getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = d.getClipData().getItemAt(i).getUri(); }
+            else if (d.getData() != null) u = new Uri[] { d.getData() };
+        }
+        cb.onReceiveValue(u);
     }
 
     /** Uruchamia najnowszą sprawną wersję gry: pobraną albo wbudowaną. */
