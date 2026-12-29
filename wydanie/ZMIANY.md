@@ -1,3 +1,7 @@
+## Wersja 17
+
+- Drobne poprawki
+
 ## Wersja 16
 
 - Pory roku zmieniają się dużo szybciej: nowa przychodzi co 3 dni w grze

@@ -22,11 +22,22 @@ const db = () => baza ||= new Promise((ok, no) => { const r = indexedDB.open('ko
 const zapisz = async (id, o) => { ram.set(id, o); try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction('l', 'readwrite'); t.objectStore('l').put(o, id); t.oncomplete = ok; t.onerror = no; }); } catch { } };
 const zPamieci = async id => { if (ram.has(id)) return ram.get(id); try { const d = await db(), o = await new Promise((ok, no) => { const q = d.transaction('l').objectStore('l').get(id); q.onsuccess = () => ok(q.result); q.onerror = no; }); if (o) ram.set(id, o); return o; } catch { } };
 const poprawny = o => o && typeof o.t === 'string' && { t: o.t.slice(0, 4000), p: String(o.p || '').slice(0, 40), d: +o.d || Date.now(), s: Math.min(200, Math.max(0, o.s | 0)), f: (Array.isArray(o.f) ? o.f : []).filter(q => typeof q === 'string' && /^[A-Za-z0-9+/=]+$/.test(q)).slice(0, 3) };
-const zSieci = async (kod, id) => { const r = await fetch(`${RAW}l/${id}.bin`); if (!r.ok) throw r.status; const o = poprawny(odszyfruj(kod, id, new Uint8Array(await r.arrayBuffer()))); if (!o) throw 0; await zapisz(id, o); return o; };
+// API pokazuje nowy list od razu, raw dopiero po kilku minutach. Bez klucza API pozwala na 60 pytań na godzinę z jednego łącza, więc odstęp liczymy z tego, ile zostało; w razie odmowy zostaje raw.
+let odstep = 60; export const zaIle = () => odstep; const obce = new Set();
+async function czytaj(sc) {
+  try {
+    const t = nad().on && nad().tok, r = await fetch(`${API}${sc}?ref=${GAL}&t=${Date.now()}`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json', ...(t ? { Authorization: 'Bearer ' + t } : {}) } });
+    const z = r.headers.get('x-ratelimit-remaining'), k = r.headers.get('x-ratelimit-reset');
+    if (z !== null && k !== null) odstep = Math.min(120, Math.max(20, (+k - Date.now() / 1000) / Math.max(1, +z - 5))) || 60;
+    if (r.ok) return r;
+  } catch { }
+  return fetch(`${RAW}${sc}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+}
+const zSieci = async (kod, id) => { const r = await czytaj(`l/${id}.bin`); if (!r.ok) throw r.status; const b = new Uint8Array(await r.arrayBuffer()); let o = null; try { o = poprawny(odszyfruj(kod, id, b)); } catch { } if (!o) { obce.add(kod + id); throw 0; } await zapisz(id, o); return o; };
 export const list = async (kod, id) => await zPamieci(id) || (kod ? zSieci(kod, id) : null);
 const ID = /^[a-z0-9]{6,24}$/;
 // zwraca nowe listy, których gra jeszcze nie zna; cudze (inny kod) pomija
-export async function sprawdz(kod, znane) { const r = await fetch(RAW + 'lista.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }); if (!r.ok) throw r.status; const n = []; for (const id of (await r.json()).l || []) if (ID.test(id) && !znane.has(id)) try { const o = await zSieci(kod, id); n.push({ id, p: o.p, d: o.d }); } catch { } return n; }
+export async function sprawdz(kod, znane) { const r = await czytaj('lista.json'); if (!r.ok) throw r.status; const n = []; for (const id of (await r.json()).l || []) if (ID.test(id) && !znane.has(id) && !obce.has(kod + id)) try { const o = await zSieci(kod, id); n.push({ id, p: o.p, d: o.d }); } catch { } return n; }
 
 /* ---------- nadawca ---------- */
 export const nad = () => { try { return JSON.parse(localStorage.getItem('kozka-listonosz')) || {}; } catch { return {}; } };
