@@ -1,3 +1,11 @@
+## Wersja 12
+
+- Nowy wygląd całej gry: wesołe napisy, duże kolorowe przyciski i drewniany pasek na dole
+- Nowe intro z logo Potek Production, a po nim ekran startowy z Twoimi kózkami
+- Nowe logo Kózkowo ze stokrotką
+- Potrzeby kózki są w jednym rzędzie u góry, a zadanie na dziś widać od razu na ekranie
+- Karmienie i sklep w zakładkach, z większymi obrazkami i wyraźnymi cenami
+
 ## Wersja 11
 
 - Nowa, realistyczna grafika: kózki z prawdziwym futerkiem, gęsta trawa i rozmyte tło. Włączysz ją w Ustawieniach, w punkcie Grafika

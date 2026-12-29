@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Kózkowo</string><color name="ic_bg">#93BA62</color><color name="tlo">#2E3524</color>
+<resources><string name="app_name">Kózkowo</string><color name="ic_bg">#7DB046</color><color name="tlo">#FBECCB</color>
 <style name="Gra" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/tlo</item><item name="android:statusBarColor">@color/tlo</item><item name="android:navigationBarColor">@color/tlo</item></style></resources>
