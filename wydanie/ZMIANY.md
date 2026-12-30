@@ -1,3 +1,9 @@
+## Wersja 19
+
+- Kózki są mądrzejsze: omijają budynki i ozdoby i same znajdują drogę
+- Zawody: na kładce jest pasek równowagi, a balansowanie palcem jest dużo łatwiejsze
+- Zawody: większe odstępy między przeszkodami
+
 ## Wersja 18
 
 - Nowy budynek: duża, przytulna stodoła za płotem, z wejściem prosto z zagrody
